@@ -1,0 +1,40 @@
+---
+name: essayprinter
+description: EssayPrinter layout skill for turning Markdown, HTML, DOCX, or PDF articles into print-ready PDF with Typst. Use when the user asks to typeset or print an article, or mentions essayprinter, pdf, typst, or markdown layout.
+---
+
+# EssayPrinter
+
+本 skill 由 `install.py` 安装；下面三个占位符已在安装时替换为本机绝对路径，不要手工修改。
+
+- Python：`{{EP_PYTHON}}`
+- 适配层：`{{EP_RUN}}`
+- 引擎根：`{{EP_ENGINE}}`
+
+## 什么时候用
+用户要求“排版 / 打印这篇文章”，或提到 essayprinter、pdf、typst 排版时。
+
+## 不适用
+OCR 扫描件、PDF 编辑、远程图片抓取、网页抓取。遇到就告诉用户，不要尝试。
+
+## 步骤
+1. 定位用户要排的文章 `SRC`，其所在目录记作 `DIR`。
+2. 建 `DIR/ep-work/<名字>/`：把 `SRC` 复制进去并命名为 `article.md`；图片放 `media/`。
+3. 写 `DIR/ep-work/ws.json`（必须相对路径）：
+   `{"version":1,"source_dir":".","output_dir":"out"}`
+4. 写 `DIR/ep-work/<名字>/doc.json`（语义 AST，schema 见引擎根下 `schema/ast.schema.json`；图用 `"src": "media/x.png"`）。
+5. 构建必须经适配层调用，不要直接 `python -m ep.cli`：
+   `{{EP_PYTHON}} {{EP_RUN}} --engine {{EP_ENGINE}} -- build --workspace-config "<DIR>/ep-work/ws.json" --name "<名字>"`
+   它返回一行 JSON：`{"code":0,"ok":true,"published_path":"...","pages":3,...}`。
+6. 成功判定只看返回的 `code` 与 `ok`（不要看引擎原始退出码）；PDF 在 `DIR/ep-work/out/<名字>/`。
+7. 失败：`code=1` 只修 `report.issues` 中 `severity=="error"` 涉及的块，最多 3 次；同一份 `doc.json` 不得整篇重写。`code=3/4/5` 按码表停下并告诉用户，不要改 AST 硬试。
+
+## 硬约束
+- 不写 HTML / CSS / Typst；AST 里不加 font / size / color / align / margin 等样式字段。
+- 不输出 `toc` 节点；不手写章节号、图号、表号。标题 `text` 不含编号；正文引用改写为 `{"ref": "<目标 id>"}`。
+- 只改 `DIR/ep-work/**`；不要改引擎根下的 `ep/`、`schema/`、`themes/`、`fonts/`。
+- 只保留正文：广告、导航、推荐、评论、页脚版权、登录引导一律丢弃；不要摘要化或改写正文。
+- 图片必须是本地相对路径；不支持 `http(s)://`。图片必须和 `doc.json` 同目录或其子目录，路径用正斜杠。
+- 列表 `items` 的每一项是块数组（`block[][]`），不是 `{runs:[...]}`；表格单元格是 inline 数组；数学块用 Typst 语法且不带 `$`。
+- 长文分块只在对话里进行；禁止在 `DIR/ep-work/<名字>/` 顶层产生第二个 `.md`（引擎要求只有一个输入文件，否则 exit 5）。
+- 交付物只能由适配层调用引擎 `build` 产生；不得复制旧 PDF 冒充。

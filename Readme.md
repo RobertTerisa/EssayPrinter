@@ -14,14 +14,10 @@
 初次使用请在你的编程平台中打开项目文件夹作为工作区，并提出配置环境的请求。
 之后使用时请在 你的编程平台(如Deepseek Harness) 中打开该项目文件夹作为工作区，之后将你的文章放入ep.workspace.json里的<source_dir\>\\<name\>目录中，再向LLM提出请求排版<name\>这篇文章。
 
-
+>此处出现的博客仅为效果展示，如果原作者认为不妥可提issue，本人会及时替换。
 
 >当前对中文排版支持最好，其他语言可用但不保证效果。
 
-> P1.18（packaging / console entry point）暂缓，因此所有命令统一写作 `python -m ep.cli <subcommand>`，不使用裸 `ep`。
-
-
-> 运行环境：需要 Typst **0.15.1 或更高版本**；`number-type` / `number-width` 依赖该版本。低于最低版本时构建前返回 `ENV_TYPST_TOO_OLD`（exit 3）。
 
 > 经测试，支持markdown中的基本数学公式(包含四则运算，阶乘，微分，积分等)，过于复杂的数学公式不保证渲染效果！具体参见docs\LaTex_test.md 
 
