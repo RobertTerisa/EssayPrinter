@@ -13,7 +13,9 @@
 
 初次使用请输入以下命令
 ```bash
-git clone https://RobertTerisa/EssayPrinter.git && cd EssayPrinter && python install.py
+git clone https://github.com/RobertTerisa/EssayPrinter.git 
+cd EssayPrinter 
+python install.py
 ```
 
 >此处出现的博客仅为效果展示，如果原作者认为不妥可提issue，本人会及时替换。
